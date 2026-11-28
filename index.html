@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RailQ — Smart Railway Station Navigation &amp; Accessibility</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/theme.css?v=8" />
+  <link rel="stylesheet" href="css/layout.css?v=8" />
+  <link rel="stylesheet" href="css/components.css?v=8" />
+</head>
+<body>
+  <!-- First-focusable screen-reader hands-free activation (no visual hunting required) -->
+  <button id="sr-voice-activate-btn" class="sr-only" style="position:fixed;top:8px;left:8px;z-index:300;padding:12px 18px;background:#E98232;color:#fff;font-weight:700;border:none;border-radius:8px;">
+    Activate RailQ Hands-Free Voice Assistant (Say Hello RailQ)
+  </button>
+  <!-- Screen reader live announcer -->
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Mobile Sidebar Trigger & Backdrop -->
+  <button id="mobile-menu-fab" class="mobile-menu-fab" aria-label="Open navigation sidebar">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <!-- Fixed Left Vertical Sidebar -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-lockup">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3" width="16" height="15" rx="3"/>
+              <path d="M4 11h16"/>
+              <circle cx="8.5" cy="14.5" r="1"/>
+              <circle cx="15.5" cy="14.5" r="1"/>
+              <path d="M8 18l-2 3"/>
+              <path d="M16 18l2 3"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">RailQ</span>
+            <span class="brand-tag">Smart Mobility</span>
+          </div>
+        </div>
+        <button id="sidebar-collapse-btn" class="sidebar-collapse-btn" title="Collapse sidebar" aria-label="Toggle sidebar width">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-page="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span class="nav-label">Home</span>
+        </button>
+        <button class="nav-item" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="accessible-nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M7 9.5h10"/><path d="M12 9.5v5.5"/><path d="M9.5 21l2.5-6 2.5 6"/></svg>
+          <span class="nav-label">Accessible Navigation</span>
+        </button>
+        <button class="nav-item" data-page="station-map">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          <span class="nav-label">Station Map</span>
+        </button>
+        <button class="nav-item" data-page="navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+          <span class="nav-label">Navigation</span>
+        </button>
+        <button class="nav-item" data-page="quantum">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-45 12 12)"/></svg>
+          <span class="nav-label">Quantum Optimization</span>
+        </button>
+        <button class="nav-item" data-page="results">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span class="nav-label">Results</span>
+        </button>
+        <button class="nav-item" data-page="about">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span class="nav-label">About</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-card">
+          <strong>Vijayawada Central</strong>
+          <span id="sidebar-pos-status">Simulated demo • Main Entrance</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Viewport -->
+    <main class="main-wrapper">
+      <!-- ==================== PAGE: HOME ==================== -->
+      <section id="page-home" class="page-view active" aria-label="Home">
+        <div class="hero-card">
+          <div>
+            <span class="badge badge-orange" style="margin-bottom:0.85rem;background:rgba(233,130,50,0.22);color:#FFD0A6;border-color:rgba(233,130,50,0.45);">RailQ Station Mobility</span>
+            <h1 class="hero-title">Vijayawada Central Railway Station</h1>
+            <p class="hero-subtitle">Smart Indoor Navigation &amp; Quantum-Assisted Route Optimization</p>
+            <div class="hero-actions">
+              <button id="home-handsfree-btn" class="btn btn-primary btn-lg">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                Enable Hands-Free Voice
+              </button>
+              <button class="btn btn-secondary btn-lg" data-nav="navigation">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                Start Navigation
+              </button>
+              <button class="btn btn-secondary btn-lg" data-nav="accessible-nav">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="4.5" r="2"/><path d="M7 9.5h10M12 9.5v5.5M9.5 21l2.5-6 2.5 6"/></svg>
+                Accessible Navigation
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <svg viewBox="0 0 420 260" style="width:100%;height:auto;display:block;" role="img" aria-label="Vijayawada Central Railway Station Concourse Visual">
+              <rect width="420" height="260" rx="14" fill="#2F1E16"/>
+              <!-- Sky & Arch Roof -->
+              <path d="M 30 165 Q 210 35 390 165" fill="none" stroke="#E98232" stroke-width="3.5"/>
+              <path d="M 60 165 Q 210 65 360 165" fill="rgba(233,130,50,0.12)" stroke="rgba(255,249,240,0.28)" stroke-width="1.5"/>
+              <!-- Station Pillars & Concourse -->
+              <rect x="45" y="165" width="330" height="14" rx="4" fill="#E7D8C5"/>
+              <rect x="70" y="122" width="12" height="43" fill="#D5BC9F"/>
+              <rect x="204" y="96" width="12" height="69" fill="#D5BC9F"/>
+              <rect x="338" y="122" width="12" height="43" fill="#D5BC9F"/>
+              <!-- Modern Express Train Silhouette -->
+              <rect x="85" y="135" width="210" height="30" rx="8" fill="#FFF9F0"/>
+              <path d="M 295 135 L 332 148 Q 338 151 338 165 L 295 165 Z" fill="#E98232"/>
+              <rect x="102" y="142" width="28" height="11" rx="3" fill="#3E291F"/>
+              <rect x="140" y="142" width="28" height="11" rx="3" fill="#3E291F"/>
+              <rect x="178" y="142" width="28" height="11" rx="3" fill="#3E291F"/>
+              <rect x="216" y="142" width="28" height="11" rx="3" fill="#3E291F"/>
+              <rect x="254" y="142" width="28" height="11" rx="3" fill="#3E291F"/>
+              <!-- Tracks & Tactile Path -->
+              <line x1="25" y1="184" x2="395" y2="184" stroke="#E98232" stroke-width="2.5" stroke-dasharray="10 6"/>
+              <rect x="28" y="202" width="364" height="36" rx="8" fill="rgba(255,249,240,0.08)" stroke="rgba(255,249,240,0.16)"/>
+              <circle cx="52" cy="220" r="7" fill="#E98232"/>
+              <text x="68" y="224" fill="#FFF9F0" font-size="12" font-weight="700">Voice &amp; QAOA Indoor Guidance Ready</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Quick Access Cards -->
+        <div class="grid grid-3">
+          <div class="card quick-access-card" data-nav="station-map" tabindex="0" role="button">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+            </div>
+            <h3>Station Map</h3>
+            <p class="muted text-sm">Explore platforms 1–5, ticket counters, lifts, restrooms, and concourse paths.</p>
+          </div>
+
+          <div class="card quick-access-card" id="home-find-platform-card" tabindex="0" role="button">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <h3>Find Platform</h3>
+            <p class="muted text-sm">Jump straight into route guidance to any platform with walking distance and time.</p>
+          </div>
+
+          <div class="card quick-access-card" data-nav="quantum" tabindex="0" role="button">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-45 12 12)"/></svg>
+            </div>
+            <h3>Quantum Optimization</h3>
+            <p class="muted text-sm">Run the 3-qubit QAOA QUBO route selector across candidate station corridors.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE: DASHBOARD ==================== -->
+      <section id="page-dashboard" class="page-view" aria-label="Dashboard">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Station Operations Dashboard</h1>
+            <p class="page-subtitle">Overview of mapped station nodes, active guidance, and quick controls.</p>
+          </div>
+          <span class="badge badge-warning" id="dash-backend-badge">Mode: Frontend Simulation</span>
+        </div>
+
+        <div class="grid grid-4" style="margin-bottom:1.25rem;">
+          <div class="card stat-card">
+            <div>
+              <div class="stat-label">Total Station Locations</div>
+              <div class="stat-value" id="dash-total-locations">13</div>
+              <span class="text-xs muted">Platforms, facilities &amp; transit</span>
+            </div>
+            <div class="icon-box">📍</div>
+          </div>
+          <div class="card stat-card">
+            <div>
+              <div class="stat-label">Platforms Mapped</div>
+              <div class="stat-value">5</div>
+              <span class="text-xs muted">Platforms 1 through 5</span>
+            </div>
+            <div class="icon-box">🚆</div>
+          </div>
+          <div class="card stat-card">
+            <div>
+              <div class="stat-label">Available Corridors</div>
+              <div class="stat-value" id="dash-total-routes">24</div>
+              <span class="text-xs muted">Bidirectional station links</span>
+            </div>
+            <div class="icon-box">🧭</div>
+          </div>
+          <div class="card stat-card">
+            <div>
+              <div class="stat-label">Active Sessions (Simulated)</div>
+              <div class="stat-value" id="dash-active-sessions">3</div>
+              <span class="text-xs muted">Illustrative demo telemetry</span>
+            </div>
+            <div class="icon-box">⚡</div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Recent Navigation Activity</h2>
+              <span class="badge badge-neutral">Live Session Log</span>
+            </div>
+            <ul id="dashboard-activity-list" class="step-list"></ul>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Quick Actions</h2>
+            </div>
+            <div class="grid grid-2" style="gap:0.75rem;">
+              <button class="btn btn-primary" data-nav="accessible-nav">Accessible Mode</button>
+              <button class="btn btn-secondary" data-nav="navigation">Plan a Route</button>
+              <button class="btn btn-secondary" data-nav="station-map">Inspect Station Map</button>
+              <button class="btn btn-dark" data-nav="quantum">Run QAOA Optimizer</button>
+              <button class="btn btn-outline-orange" id="dash-voice-trigger">Ask Voice Assistant</button>
+              <button class="btn btn-secondary" id="dash-qr-trigger">Confirm QR Checkpoint</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE: ACCESSIBLE NAVIGATION ==================== -->
+      <section id="page-accessible-nav" class="page-view" aria-label="Accessible Navigation">
+        <div class="access-banner">
+          <div>
+            <span class="badge badge-orange" style="background:rgba(233,130,50,0.26);color:#FFE0C2;margin-bottom:0.4rem;">Blind &amp; Low Vision Support • Voice-First</span>
+            <h1 style="color:#FFF9F0;font-size:1.65rem;margin-bottom:0.25rem;">Accessible Navigation Dashboard</h1>
+            <p id="acc-handsfree-status" class="text-sm" style="margin:0;opacity:0.95;">Voice-first navigation without relying on screen visuals. Say "Hello RailQ" after enabling hands-free.</p>
+          </div>
+          <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+            <button id="acc-handsfree-btn" class="btn btn-primary btn-lg" aria-label="Enable hands-free voice assistant">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              Enable Hands-Free Voice
+            </button>
+            <button id="acc-large-mic-btn" class="btn btn-secondary btn-lg" aria-label="Manual microphone fallback">Manual Mic</button>
+            <button id="acc-toggle-mode-btn" class="btn btn-secondary btn-lg">Enable Accessible Mode</button>
+            <button id="acc-start-voice-btn" class="btn btn-secondary btn-lg">Start Voice Navigation</button>
+          </div>
+        </div>
+
+        <!-- Primary Accessibility Status Cards -->
+        <div class="grid grid-4" style="margin-bottom:1.25rem;">
+          <div class="card">
+            <div class="stat-label">Current Location</div>
+            <div style="font-size:1.18rem;font-weight:800;color:var(--heading-brown);" id="acc-current-location">Main Entrance</div>
+            <div style="margin-top:0.45rem;" id="acc-pos-source-badge"></div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Selected Destination</div>
+            <div style="font-size:1.18rem;font-weight:800;color:var(--heading-brown);" id="acc-destination">Not selected</div>
+            <div class="text-xs muted" id="acc-route-strategy" style="margin-top:0.45rem;">Select destination or use voice</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Remaining Distance &amp; Time</div>
+            <div style="font-size:1.18rem;font-weight:800;color:var(--heading-brown);" id="acc-remaining-metrics">-- m • --</div>
+            <div class="text-xs muted" style="margin-top:0.45rem;">Derived from configured station graph</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Voice Guidance Status</div>
+            <div style="font-size:1.18rem;font-weight:800;color:var(--heading-brown);" id="acc-voice-status">Ready</div>
+            <div class="text-xs muted" id="acc-nav-state-label" style="margin-top:0.45rem;">Idle — awaiting route</div>
+          </div>
+        </div>
+
+        <div class="grid-map-split">
+          <!-- Left Column: Next Instruction, Progress, Controls & Map -->
+          <div style="display:flex;flex-direction:column;gap:1.25rem;">
+            <div class="card">
+              <div class="next-instruction-box" role="status" aria-live="polite">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                  <span class="badge badge-orange">Next Instruction</span>
+                  <span class="text-xs mono muted" id="acc-step-counter">Step 0 / 0</span>
+                </div>
+                <p class="next-instruction-text" id="acc-next-instruction">
+                  Select a destination or say "Take me to Platform 1" to begin guided navigation.
+                </p>
+              </div>
+
+              <div style="margin-bottom:1rem;">
+                <div style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:700;margin-bottom:0.35rem;">
+                  <span>Navigation Progress</span>
+                  <span id="acc-progress-pct">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div id="acc-progress-bar" class="progress-fill" style="width:0%;"></div>
+                </div>
+              </div>
+
+              <!-- Accessibility Quick Controls -->
+              <div class="accessible-controls-grid">
+                <button id="acc-repeat-btn" class="btn btn-primary accessible-action-btn">Repeat Instruction</button>
+                <button id="acc-pause-resume-btn" class="btn btn-secondary accessible-action-btn">Pause Navigation</button>
+                <button id="acc-next-step-btn" class="btn btn-secondary accessible-action-btn">Advance Demo Step</button>
+                <button id="acc-high-contrast-btn" class="btn btn-dark accessible-action-btn">High Contrast: Off</button>
+                <button id="acc-large-text-btn" class="btn btn-secondary accessible-action-btn">Large Text: Off</button>
+                <button id="acc-slow-speech-btn" class="btn btn-secondary accessible-action-btn">Slow Speech: Off</button>
+                <button id="acc-emergency-btn" class="btn btn-danger accessible-action-btn">Emergency Assistance</button>
+              </div>
+            </div>
+
+            <div class="card" style="padding:0;overflow:hidden;">
+              <div class="station-map-container" id="accessible-map-container"></div>
+            </div>
+          </div>
+
+          <!-- Right Column: Destination Picker, Positioning Sources & Obstacle Interface -->
+          <div style="display:flex;flex-direction:column;gap:1.25rem;">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Accessible Route Setup</h2>
+                <span class="badge badge-success">Step-Free Priority</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="acc-dest-select">Choose Destination</label>
+                <select id="acc-dest-select" class="form-control"></select>
+              </div>
+              <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+                <button id="acc-go-btn" class="btn btn-primary" style="flex:1;">Guide Me Now</button>
+                <button id="acc-stop-btn" class="btn btn-secondary">Stop</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Positioning Source Indicator</h2>
+              </div>
+              <p class="text-xs muted" id="pos-status-detail" style="margin-bottom:0.85rem;"></p>
+
+              <div class="source-pill-grid" style="margin-bottom:0.85rem;">
+                <button id="pos-gps-btn" class="source-tile">
+                  <strong class="text-sm" style="display:block;">GPS-based</strong>
+                  <span class="text-xs muted">Browser permission</span>
+                </button>
+                <button id="pos-qr-btn" class="source-tile">
+                  <strong class="text-sm" style="display:block;">QR-confirmed</strong>
+                  <span class="text-xs muted">Checkpoint scan/code</span>
+                </button>
+                <button id="pos-ble-btn" class="source-tile">
+                  <strong class="text-sm" style="display:block;">Indoor Beacon</strong>
+                  <span class="text-xs muted">BLE / UWB / Wi-Fi</span>
+                </button>
+                <button id="pos-sim-btn" class="source-tile active">
+                  <strong class="text-sm" style="display:block;">Simulated Demo</strong>
+                  <span class="text-xs muted">Not live tracking</span>
+                </button>
+              </div>
+
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="acc-sim-node-select">Set Checkpoint (QR / Demo Position)</label>
+                <div style="display:flex;gap:0.5rem;">
+                  <select id="acc-sim-node-select" class="form-control"></select>
+                  <button id="acc-apply-sim-node" class="btn btn-secondary btn-sm">Update</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Obstacle Awareness Integration Interface -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Obstacle Awareness Interface</h2>
+                <span id="obs-status-badge" class="badge badge-neutral">No Sensor Connected</span>
+              </div>
+              <p id="obs-honest-notice" class="text-sm muted" style="margin-bottom:0.85rem;"></p>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button id="obs-probe-btn" class="btn btn-secondary btn-sm">Check Camera / Sensor Backend</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE: STATION MAP ==================== -->
+      <section id="page-station-map" class="page-view" aria-label="Station Map">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Interactive Station Map</h1>
+            <p class="page-subtitle">Tap any platform or facility to inspect details, update your position, or start navigation.</p>
+          </div>
+          <div id="map-pos-indicator"></div>
+        </div>
+
+        <div class="grid-map-split">
+          <div class="card" style="padding:0;overflow:hidden;">
+            <div id="main-station-map-container" class="station-map-container"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title" id="map-inspector-title">Select a Station Location</h2>
+              <span class="badge badge-neutral" id="map-inspector-type">Station Node</span>
+            </div>
+            <p class="text-sm muted" id="map-inspector-zone">Click any node on the map to view zone, QR code ID, and accessibility attributes.</p>
+            <div id="map-inspector-meta" style="display:grid;gap:0.5rem;margin:1rem 0;"></div>
+            <div style="display:flex;flex-direction:column;gap:0.6rem;">
+              <button id="map-nav-here-btn" class="btn btn-primary" disabled>Navigate to Selected Location</button>
+              <button id="map-set-start-btn" class="btn btn-secondary" disabled>Set as Current Position (Demo)</button>
+              <button id="map-qr-confirm-btn" class="btn btn-outline-orange" disabled>Confirm via QR Checkpoint</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE: NAVIGATION ==================== -->
+      <section id="page-navigation" class="page-view" aria-label="Navigation">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Route Navigation</h1>
+            <p class="page-subtitle">Compute candidate corridors, compare crowd levels, and highlight the active route.</p>
+          </div>
+        </div>
+
+        <div class="grid-sidebar-split">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Route Parameters</h2>
+              <button id="nav-voice-dest-btn" class="btn btn-outline-orange btn-sm" title="Speak destination">🎙️ Voice Input</button>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="nav-dest-search">Search Station Location</label>
+              <input id="nav-dest-search" class="form-control" placeholder="Search platform, restroom, food, lift..." list="station-search-list" />
+              <datalist id="station-search-list"></datalist>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="nav-start-select">Starting Location</label>
+              <select id="nav-start-select" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <label class="form-label" for="nav-end-select" style="margin:0;">Destination</label>
+                <button id="nav-toggle-fav-btn" class="btn btn-sm btn-secondary" type="button" title="Save destination to favourites">☆ Save Favourite</button>
+              </div>
+              <select id="nav-end-select" class="form-control" style="margin-top:0.35rem;"></select>
+            </div>
+            <div style="margin-bottom:0.9rem;">
+              <div class="text-xs muted" style="font-weight:700;margin-bottom:0.35rem;">QUICK FACILITY &amp; PLATFORM FINDERS</div>
+              <div class="voice-chip-list" id="nav-facility-finders">
+                <button type="button" class="voice-chip" data-finder="nearest_platform">Nearest Platform</button>
+                <button type="button" class="voice-chip" data-finder="ticket_counter">Ticket Counter</button>
+                <button type="button" class="voice-chip" data-finder="restrooms">Restrooms</button>
+                <button type="button" class="voice-chip" data-finder="food_court">Food Court</button>
+                <button type="button" class="voice-chip" data-finder="lift">Lift</button>
+                <button type="button" class="voice-chip" data-finder="escalator">Escalator</button>
+              </div>
+            </div>
+            <div id="nav-saved-lists" style="margin-bottom:0.9rem;display:grid;gap:0.55rem;">
+              <div>
+                <div class="text-xs muted" style="font-weight:700;margin-bottom:0.25rem;">FAVOURITES</div>
+                <div class="voice-chip-list" id="nav-fav-chips"></div>
+              </div>
+              <div>
+                <div class="text-xs muted" style="font-weight:700;margin-bottom:0.25rem;">RECENT DESTINATIONS</div>
+                <div class="voice-chip-list" id="nav-recent-chips"></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="nav-pref-select">Route Preference</label>
+              <select id="nav-pref-select" class="form-control">
+                <option value="shortest">Shortest Distance</option>
+                <option value="fastest">Fastest Route</option>
+                <option value="less_crowded">Less Crowded</option>
+              </select>
+            </div>
+            <label style="display:flex;align-items:center;gap:0.55rem;margin-bottom:1.1rem;font-size:0.9rem;cursor:pointer;">
+              <input type="checkbox" id="nav-accessible-check" />
+              <span>Prioritize step-free / lift access</span>
+            </label>
+            <div style="display:flex;flex-direction:column;gap:0.6rem;">
+              <button id="nav-find-btn" class="btn btn-primary">Find Route</button>
+              <button id="nav-optimize-qaoa-btn" class="btn btn-dark">Optimize with QAOA &amp; Speak</button>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--card-border);margin:1.25rem 0;" />
+            <h3 style="font-size:1rem;margin-bottom:0.75rem;">Candidate Routes</h3>
+            <div id="nav-candidates-list"></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:1.25rem;">
+            <div class="card" style="padding:0;overflow:hidden;">
+              <div id="nav-map-container" class="station-map-container"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Turn-by-Turn Instructions</h2>
+                <button id="nav-speak-steps-btn" class="btn btn-outline-orange btn-sm">Read Directions Aloud</button>
+              </div>
+              <ul id="nav-steps-list" class="step-list"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE: QUANTUM OPTIMIZATION ==================== -->
+      <section id="page-quantum" class="page-view" aria-label="Quantum Optimization">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Quantum Optimization (QAOA)</h1>
+            <p class="page-subtitle">Three-qubit QUBO prototype for multi-objective railway corridor selection.</p>
+          </div>
+          <span class="badge badge-warning" id="qaoa-exec-badge">Simulated QAOA Prototype (Frontend)</span>
+        </div>
+
+        <div class="grid grid-2" style="margin-bottom:1.25rem;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">QUBO &amp; 3-Qubit Prototype</h2>
+            </div>
+            <p class="text-sm muted">
+              Each candidate corridor is mapped to a binary decision qubit (<span class="mono">q0, q1, q2</span>).
+              The cost Hamiltonian <span class="mono">Hc</span> scores normalized distance, walking time, and crowd penalty with a one-hot constraint, while the mixer <span class="mono">Hm</span> explores superpositions.
+            </p>
+            <div class="qubit-grid" id="qubit-cards-container">
+              <div class="qubit-card">
+                <div class="qubit-orb">q0</div>
+                <strong class="text-sm">Qubit 0</strong>
+                <div class="text-xs muted" id="qubit-0-label">Candidate 1</div>
+              </div>
+              <div class="qubit-card">
+                <div class="qubit-orb">q1</div>
+                <strong class="text-sm">Qubit 1</strong>
+                <div class="text-xs muted" id="qubit-1-label">Candidate 2</div>
+              </div>
+              <div class="qubit-card">
+                <div class="qubit-orb">q2</div>
+                <strong class="text-sm">Qubit 2</strong>
+                <div class="text-xs muted" id="qubit-2-label">Candidate 3</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">FastAPI &amp; Qiskit Execution Control</h2>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="qaoa-backend-url">FastAPI Backend Endpoint</label>
+              <div style="display:flex;gap:0.5rem;">
+                <input id="qaoa-backend-url" class="form-control mono text-sm" value="http://localhost:8000" />
+                <button id="qaoa-check-backend-btn" class="btn btn-secondary btn-sm">Ping</button>
+              </div>
+            </div>
+            <p class="text-xs muted" id="qaoa-backend-status">Backend offline — using deterministic frontend QAOA simulation (no real quantum execution claimed).</p>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.85rem;">
+              <button id="qaoa-run-btn" class="btn btn-primary btn-lg">Run Optimization</button>
+              <button id="qaoa-apply-nav-btn" class="btn btn-secondary">Apply Optimal Route to Voice Nav</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">QAOA Circuit Visualization (p = 1)</h2>
+            </div>
+            <div id="qaoa-circuit-container"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Simulated Measurement Results</h2>
+            </div>
+            <div id="qaoa-bitstring-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE: RESULTS ==================== -->
+      <section id="page-results" class="page-view" aria-label="Results">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Optimization Results &amp; Comparison</h1>
+            <p class="page-subtitle">Classical shortest path versus QAOA multi-objective selection (illustrative until connected to Qiskit backend).</p>
+          </div>
+          <span class="badge badge-warning" id="results-mode-badge">Illustrative Frontend Simulation</span>
+        </div>
+
+        <div class="grid grid-3" style="margin-bottom:1.25rem;">
+          <div class="card">
+            <div class="stat-label">Classical Shortest Distance</div>
+            <div class="stat-value" id="res-classical-dist">-- m</div>
+            <div class="text-xs muted" id="res-classical-path">Run navigation or QAOA to compare</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Quantum-Assisted Optimal</div>
+            <div class="stat-value" style="color:var(--primary-orange);" id="res-quantum-dist">-- m</div>
+            <div class="text-xs muted" id="res-quantum-path">--</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Optimal Bitstring &amp; QUBO Cost</div>
+            <div class="stat-value mono" id="res-bitstring">|---⟩</div>
+            <div class="text-xs muted" id="res-qubo-cost">Cost: --</div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Metrics Comparison Chart</h2>
+            </div>
+            <div id="results-comparison-chart"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Candidate Evaluation Table</h2>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Bitstring</th>
+                    <th>Route</th>
+                    <th>Distance</th>
+                    <th>Time</th>
+                    <th>Crowd</th>
+                    <th>QUBO Cost</th>
+                  </tr>
+                </thead>
+                <tbody id="results-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE: ABOUT (CLEAN PRODUCT INTRO) ==================== -->
+      <section id="page-about" class="page-view" aria-label="About RailQ">
+        <div class="about-hero">
+          <span class="badge badge-orange" style="margin-bottom:0.75rem;">About RailQ</span>
+          <h1 class="page-title" style="font-size:2rem;">RailQ</h1>
+          <p class="page-subtitle" style="max-width:68ch;margin-top:0.5rem;">
+            RailQ is a voice-first smart indoor railway station navigation assistant built to make navigating large, busy railway stations simpler, faster, and more accessible for every passenger.
+          </p>
+        </div>
+
+        <div class="card" style="margin-bottom:1.25rem;">
+          <h2 class="card-title" style="margin-bottom:0.55rem;">Why RailQ Matters</h2>
+          <p class="text-sm" style="margin-bottom:0.5rem;">
+            Major railway junctions involve multiple platforms, concourses, ticket counters, lifts, and facilities that can feel overwhelming—especially for first-time travellers, senior citizens, and blind or low-vision passengers.
+          </p>
+          <p class="text-sm muted" style="margin:0;">
+            RailQ's core purpose is to make station wayfinding effortless and inclusive through natural spoken directions in Telugu, Hindi, and English alongside clear visual routing.
+          </p>
+        </div>
+
+        <div class="grid grid-4">
+          <div class="card">
+            <div class="icon-box" style="margin-bottom:0.65rem;">🗣️</div>
+            <h3>Multilingual Voice</h3>
+            <p class="text-sm muted">Ask for platforms, ticket counters, or restrooms naturally in తెలుగు, हिन्दी, or English.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box" style="margin-bottom:0.65rem;">🦯</div>
+            <h3>Accessible Guidance</h3>
+            <p class="text-sm muted">High-contrast views, large readable controls, and step-by-step spoken wayfinding for low-vision users.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box" style="margin-bottom:0.65rem;">🧭</div>
+            <h3>Turn-by-Turn Clarity</h3>
+            <p class="text-sm muted">Dynamic distances, directional turns, and route recalculation computed directly from station geometry.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box" style="margin-bottom:0.65rem;">⚛️</div>
+            <h3>Smart Route Selection</h3>
+            <p class="text-sm muted">Balances shortest walking distance, step-free access, and simulated crowd levels when picking paths.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== FLOATING AI VOICE ASSISTANT ==================== -->
+  <button id="voice-fab" class="voice-fab" aria-label="Open RailQ Voice Assistant" aria-expanded="false">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    <span id="voice-fab-label">Voice Assistant</span>
+  </button>
+
+  <section id="voice-panel" class="voice-panel" aria-label="RailQ Voice Assistant Panel">
+    <div class="voice-panel-header">
+      <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+        <span style="font-weight:800;">RailQ Voice Companion</span>
+        <span id="voice-state-badge" class="badge badge-orange">Idle</span>
+        <span id="voice-active-lang-badge" class="badge badge-neutral">English</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.35rem;">
+        <button id="voice-mute-btn" class="btn btn-sm btn-secondary" title="Mute or unmute voice">Unmuted</button>
+        <button id="voice-close-btn" class="btn btn-sm btn-dark" aria-label="Close voice panel">✕</button>
+      </div>
+    </div>
+
+    <div class="voice-panel-body">
+      <div class="voice-state-bar">
+        <div style="display:flex;align-items:center;gap:0.65rem;">
+          <div id="voice-wave" class="voice-wave" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <span id="voice-state-text" class="text-sm" style="font-weight:600;">Ready for voice command</span>
+        </div>
+        <select id="voice-lang-select" class="form-control" style="width:auto;padding:0.28rem 0.5rem;font-size:0.78rem;" aria-label="Voice language">
+          <option value="auto">Auto Detect</option>
+          <option value="te-IN">తెలుగు</option>
+          <option value="hi-IN">हिन्दी</option>
+          <option value="en-IN">English</option>
+        </select>
+      </div>
+
+      <div id="voice-availability-note" class="text-xs muted" style="padding:0.45rem 0.65rem;border-radius:8px;background:var(--bg-beige);border:1px solid var(--card-border);"></div>
+
+      <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+        <button id="voice-handsfree-btn" class="btn btn-primary" style="flex:1;">Enable Hands-Free ("Hello RailQ")</button>
+      </div>
+      <div id="voice-handsfree-status" class="text-xs muted">Hands-free inactive — press once to enable mic permission.</div>
+
+      <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+        <button id="voice-listen-btn" class="btn btn-secondary btn-sm" style="flex:1;">Manual Mic</button>
+        <button id="voice-cancel-listen-btn" class="btn btn-secondary btn-sm" style="display:none;">Cancel Mic</button>
+        <button id="voice-stop-speak-btn" class="btn btn-danger btn-sm">Stop Speaking</button>
+        <button id="voice-repeat-btn" class="btn btn-secondary btn-sm">Repeat</button>
+      </div>
+
+      <div class="voice-transcript-box">
+        <div class="text-xs muted" style="font-weight:700;margin-bottom:0.2rem;">RECOGNIZED COMMAND</div>
+        <div id="voice-transcript-text">Tap "Start Listening" or speak/type in తెలుగు, हिन्दी, or English.</div>
+      </div>
+
+      <div class="voice-transcript-box" style="background:var(--card-cream);">
+        <div class="text-xs muted" style="font-weight:700;margin-bottom:0.2rem;">ASSISTANT RESPONSE</div>
+        <div id="voice-response-text">Hello! Ask me for any platform, facility, or distance in Telugu, Hindi, or English.</div>
+      </div>
+
+      <form id="voice-text-form" style="display:flex;gap:0.45rem;">
+        <input id="voice-text-input" class="form-control" placeholder="Type in English, తెలుగు, or हिन्दी..." aria-label="Type voice command" />
+        <button type="submit" class="btn btn-dark btn-sm">Send</button>
+      </form>
+
+      <div>
+        <div class="text-xs muted" style="font-weight:700;margin-bottom:0.35rem;">MULTILINGUAL COMMAND EXAMPLES</div>
+        <div class="voice-chip-list" id="voice-quick-chips">
+          <button type="button" class="voice-chip">Hello RailQ</button>
+          <button type="button" class="voice-chip">Take me to Ticket Counter.</button>
+          <button type="button" class="voice-chip">How far is it?</button>
+          <button type="button" class="voice-chip">Repeat the directions.</button>
+          <button type="button" class="voice-chip">Stop navigation.</button>
+          <button type="button" class="voice-chip">Find the nearest restroom.</button>
+          <button type="button" class="voice-chip">హలో రైల్ క్యూ</button>
+          <button type="button" class="voice-chip">నన్ను టికెట్ కౌంటర్ దగ్గరికి తీసుకెళ్ళు.</button>
+          <button type="button" class="voice-chip">ఇంకా ఎంత దూరం ఉంది?</button>
+          <button type="button" class="voice-chip">దగ్గరలో ఉన్న రెస్ట్రూమ్ ఎక్కడ ఉంది?</button>
+          <button type="button" class="voice-chip">దిశలను మళ్ళీ చెప్పు.</button>
+          <button type="button" class="voice-chip">నావిగేషన్ ఆపు.</button>
+          <button type="button" class="voice-chip">हेलो रेलक्यू</button>
+          <button type="button" class="voice-chip">मुझे टिकट काउंटर तक ले चलो।</button>
+          <button type="button" class="voice-chip">नजदीकी शौचालय कहाँ है?</button>
+          <button type="button" class="voice-chip">दिशा फिर से बताओ।</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== QR CHECKPOINT MODAL ==================== -->
+  <div id="qr-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 id="qr-modal-title" class="card-title">QR Checkpoint Location Confirmation</h2>
+        <button id="qr-modal-close" class="btn btn-sm btn-secondary">Close</button>
+      </div>
+      <p class="text-sm muted">
+        Select or enter a station QR checkpoint payload to confirm your exact indoor node as a fallback when indoor BLE/UWB beacons are unavailable.
+      </p>
+      <div class="form-group">
+        <label class="form-label" for="qr-code-input">QR Payload / Checkpoint ID</label>
+        <input id="qr-code-input" class="form-control mono" placeholder="e.g. RAILQ:VJWC:WAITING_HALL" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="qr-preset-select">Or Select Station QR Tag</label>
+        <select id="qr-preset-select" class="form-control"></select>
+      </div>
+      <div style="display:flex;gap:0.65rem;justify-content:flex-end;">
+        <button id="qr-confirm-submit" class="btn btn-primary">Confirm Location</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EMERGENCY ASSISTANCE MODAL ==================== -->
+  <div id="emergency-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="emergency-modal-title">
+    <div class="modal-card" style="border:2px solid var(--danger);">
+      <div class="card-header">
+        <h2 id="emergency-modal-title" class="card-title" style="color:var(--danger);">Emergency &amp; Station Assistance</h2>
+        <button id="emergency-modal-close" class="btn btn-sm btn-secondary">Close</button>
+      </div>
+      <p class="text-sm">
+        Your current station position: <strong id="emg-current-node">Main Entrance</strong>.
+      </p>
+      <div class="card" style="background:var(--danger-bg);border-color:var(--danger);margin-bottom:1rem;">
+        <div><strong>Railway Helpline:</strong> 139</div>
+        <div><strong>RPF Security Assistance:</strong> 182</div>
+        <div><strong>Accessible Escort Desk:</strong> Concourse West (near Main Entrance)</div>
+      </div>
+      <p class="text-xs muted">Note: This prototype displays official station assistance contacts and speaks your location aloud; it does not place cellular calls automatically.</p>
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+        <button id="emg-speak-loc-btn" class="btn btn-danger">Speak My Current Location</button>
+        <button id="emg-route-exit-btn" class="btn btn-secondary">Guide to Nearest Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Scripts -->
+  <script src="js/data/stationData.js?v=8"></script>
+  <script src="js/services/apiClient.js?v=8"></script>
+  <script src="js/services/positioningService.js?v=8"></script>
+  <script src="js/services/obstacleService.js?v=8"></script>
+  <script src="js/services/quantumService.js?v=8"></script>
+  <script src="js/services/voiceService.js?v=8"></script>
+  <script src="js/components/stationMap.js?v=8"></script>
+  <script src="js/components/charts.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
+</body>
+</html>
